@@ -1,0 +1,30 @@
+module Fixpoint.Cta exposing (view)
+
+{-| Call-to-action banner: `.cta-banner` with a `.cta-btn` link.
+
+Renders:
+
+    <div class="cta-banner">
+      <div>…body…</div>
+      <a class="cta-btn" href="…">label</a>
+    </div>
+
+-}
+
+import Html exposing (Html, a, div, text)
+import Html.Attributes exposing (class, href)
+
+
+{-| A CTA banner with a button-style link.
+
+`body` is a list of `Html msg` for the left-hand content.
+`href` is the link target.
+`label` is the button text.
+
+-}
+view : { body : List (Html msg), href : String, label : String } -> Html msg
+view config =
+    div [ class "cta-banner" ]
+        [ div [] config.body
+        , a [ class "cta-btn", href config.href ] [ text config.label ]
+        ]

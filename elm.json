@@ -13,7 +13,10 @@
         "Fixpoint.Card",
         "Fixpoint.Code",
         "Fixpoint.Footer",
-        "Fixpoint.Checks"
+        "Fixpoint.Checks",
+        "Fixpoint.Headline",
+        "Fixpoint.Cta",
+        "Fixpoint.Callout"
     ],
     "elm-version": "0.19.2",
     "dependencies": {
