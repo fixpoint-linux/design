@@ -94,6 +94,8 @@ css =
             "  nav .brand { display: none; }",
             "  nav .wrap { justify-content: center; }",
             "}",
+            "/* Content directly under the nav (non-hero pages): give it top breathing room. */",
+            "nav + .wrap { padding-top: 48px; }",
             "",
             "/* ---------- hero ---------- */",
             "header { padding: 96px 0 48px; border-bottom: 1px solid var(--line); }",
