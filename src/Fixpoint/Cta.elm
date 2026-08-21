@@ -11,8 +11,8 @@ Renders:
 
 -}
 
-import Html exposing (Html, a, div, text)
-import Html.Attributes exposing (Attribute, class, href)
+import Html exposing (Attribute, Html, a, div, text)
+import Html.Attributes exposing (class, href)
 
 
 {-| A CTA banner with a button-style link.
