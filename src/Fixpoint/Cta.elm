@@ -12,7 +12,7 @@ Renders:
 -}
 
 import Html exposing (Html, a, div, text)
-import Html.Attributes exposing (class, href)
+import Html.Attributes exposing (Attribute, class, href)
 
 
 {-| A CTA banner with a button-style link.
@@ -20,11 +20,13 @@ import Html.Attributes exposing (class, href)
 `body` is a list of `Html msg` for the left-hand content.
 `href` is the link target.
 `label` is the button text.
+`attrs` are extra attributes applied to the `a.cta-btn` — e.g.
+`attribute "data-mfe-route" "/…"` for in-shell MFE navigation.
 
 -}
-view : { body : List (Html msg), href : String, label : String } -> Html msg
+view : { body : List (Html msg), href : String, label : String, attrs : List (Attribute msg) } -> Html msg
 view config =
     div [ class "cta-banner" ]
         [ div [] config.body
-        , a [ class "cta-btn", href config.href ] [ text config.label ]
+        , a ([ class "cta-btn", href config.href ] ++ config.attrs) [ text config.label ]
         ]
