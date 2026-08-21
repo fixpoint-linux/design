@@ -1,0 +1,24 @@
+{
+    "type": "package",
+    "name": "fixpoint-linux/design",
+    "summary": "Shared fixpoint-linux UI components (nav, hero, cards, code, footer) rendered as Elm.",
+    "license": "MIT",
+    "version": "1.0.0",
+    "exposed-modules": [
+        "Fixpoint.Style",
+        "Fixpoint.Nav",
+        "Fixpoint.Hero",
+        "Fixpoint.Section",
+        "Fixpoint.Grid",
+        "Fixpoint.Card",
+        "Fixpoint.Code",
+        "Fixpoint.Footer",
+        "Fixpoint.Checks"
+    ],
+    "elm-version": "0.19.2",
+    "dependencies": {
+        "elm/core": "1.0.5 <= v < 2.0.0",
+        "elm/html": "1.0.1 <= v < 2.0.0"
+    },
+    "test-dependencies": {}
+}
