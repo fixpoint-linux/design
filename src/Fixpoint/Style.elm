@@ -156,6 +156,7 @@ css =
             "  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;",
             "  box-shadow: 0 8px 24px rgba(0,0,0,0.4);",
             "}",
+            ".dropdown .menu::before { content: \"\"; position: absolute; top: -10px; left: 0; right: 0; height: 10px; }",
             ".dropdown .menu a { display: block; font-family: var(--mono); font-size: 13px; color: var(--dim); padding: 7px 16px; white-space: nowrap; }",
             ".dropdown .menu a:hover { color: var(--accent); background: rgba(106,214,161,0.06); text-decoration: none; }",
             ".dropdown .menu a .fx { color: var(--accent); }",
