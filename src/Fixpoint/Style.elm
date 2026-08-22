@@ -168,6 +168,7 @@ css =
             ".dropdown .menu .dcompendium { color: var(--accent); font-weight: 600; }",
             ".dropdown .menu .dvisage { color: var(--accent); font-weight: 600; }",
             ".dropdown .menu .dshen { color: var(--accent); font-weight: 600; }",
+            ".dropdown .menu .dfxinit { color: var(--accent); font-weight: 600; }",
             "",
             "/* ---------- code block ---------- */",
             "pre.code { font-family: var(--mono); font-size: 13.5px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; overflow-x: auto; margin: 16px 0; }",
