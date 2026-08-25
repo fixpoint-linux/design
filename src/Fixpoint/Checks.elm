@@ -1,15 +1,18 @@
 module Fixpoint.Checks exposing (view)
 
 {-| A checklist: `ul.checks`. Pass pre-built `li` items — each gets its leading
-checkmark from the `ul.checks li::before` CSS rule.
+checkmark from the global `ul.checks li::before` rule. The `li` + checkmark
+styling is cross-cutting, so it lives in the global sheet; only `list-style`
+is applied inline.
 -}
 
-import Html exposing (Html, ul)
-import Html.Attributes exposing (class)
+import Css
+import Html.Styled as Styled exposing (Html)
+import Html.Styled.Attributes exposing (css)
 
 
 {-| Render a checklist: `ul.checks`.
 -}
 view : List (Html msg) -> Html msg
 view items =
-    ul [ class "checks" ] items
+    Styled.ul [ css [ Css.listStyle Css.none ] ] items

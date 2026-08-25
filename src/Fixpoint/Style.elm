@@ -1,315 +1,203 @@
-module Fixpoint.Style exposing (css, stylesheet)
+module Fixpoint.Style exposing (stylesheet, wrap, bg, bg2, fg, dim, accent, accent2, line, fontMono, fontSans)
 
 {-| The shared fixpoint-linux design system, shipped as Elm.
 
-`stylesheet` emits a single `<style>` node carrying the _entire_ canonical
-stylesheets: design tokens (`:root`) + reset + every component rule (nav, hero
-prompt, tagline, sections, hint, cards/grid, stack table, timeline, dropdown,
-code blocks, footer, checklists). It is byte-faithful to the design repo's
-canonical `fixpoint.css`.
+`stylesheet` emits a global sheet of element-level resets and cross-cutting /
+descendant rules that inline `css` cannot express. Each component styles its
+own elements inline with `Html.Styled` + `css`, importing the tokens and
+`wrap` from here.
 
 Include `Fixpoint.Style.stylesheet` once near the top of a page's view so the
-brand styling ships with the page (a static pre-render under happy-dom carries
-it into the emitted HTML). `css` exposes the same stylesheet as a raw string,
-for embedding in an existing `<style>` element or an email / non-Elm shell.
+resets and cross-cutting rules ship with the page (a static pre-render under
+happy-dom carries it into the emitted HTML).
 
 -}
 
-import Html exposing (Html, node, text)
+import Css
+import Css.Global exposing (global, everything, html, body, a, h1, h2, p, ul, selector)
+import Html.Styled as Styled exposing (Html)
 
 
-{-| The full canonical `fixpoint.css` as a single string.
-
-Reproduced line-for-line from the design repo's `fixpoint.css` (the shared
-brand look for fixpoint-linux sites). Each element is one source line; the
-lines are joined with newlines, so the string is byte-identical to the CSS
-file (including its comments).
-
+{-| Background colour token.
 -}
-css : String
-css =
-    String.join "\n"
-        [ "/* fixpoint.css — the shared fixpoint-linux design system.",
-            " *",
-            " * Single source of truth for the brand look used by fixpointlinux.org and",
-            " * every org component page (dhake, datalog-dafsa, fxstore, …). Link it from",
-            " * any page:  <link rel=\"stylesheet\" href=\"https://fixpoint-linux.github.io/design/fixpoint.css\">",
-            " * Component pages may layer their own small additions after this file.",
-            " *",
-            " * Tokens (dark terminal palette) + shared components: nav, hero/prompt, hero",
-            " * title, sections, cards/grid, stack table, timeline, dropdown, code blocks,",
-            " * footer, checklists. Values are the canonical fixpointlinux.org look.",
-            " */",
-            ":root {",
-            "  --bg: #0b0e11;",
-            "  --bg2: #10141a;",
-            "  --fg: #d8dee6;",
-            "  --dim: #7d8794;",
-            "  --accent: #6ad6a1;",
-            "  --accent2: #8ab4f8;",
-            "  --line: #1e2730;",
-            "  --mono: \"SFMono-Regular\", \"Cascadia Code\", \"JetBrains Mono\", \"Fira Code\", Menlo, Consolas, monospace;",
-            "  --sans: -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;",
-            "}",
-            "* { box-sizing: border-box; margin: 0; padding: 0; }",
-            "html { scroll-behavior: smooth; }",
-            "body {",
-            "  background: var(--bg);",
-            "  color: var(--fg);",
-            "  font-family: var(--sans);",
-            "  line-height: 1.6;",
-            "  -webkit-font-smoothing: antialiased;",
-            "}",
-            ".wrap { max-width: 780px; margin: 0 auto; padding: 0 24px; }",
-            "",
-            "/* ---------- top nav ---------- */",
-            "nav {",
-            "  position: sticky;",
-            "  top: 0;",
-            "  z-index: 50;",
-            "  background: rgba(11, 14, 17, 0.88);",
-            "  backdrop-filter: blur(8px);",
-            "  border-bottom: 1px solid var(--line);",
-            "}",
-            "nav .wrap {",
-            "  display: flex;",
-            "  align-items: center;",
-            "  justify-content: space-between;",
-            "  gap: 16px;",
-            "  flex-wrap: wrap;",
-            "  row-gap: 6px;",
-            "  padding: 10px 24px;",
-            "  min-height: 52px;",
-            "  max-width: 780px;",
-            "}",
-            "nav .brand { font-family: var(--mono); font-size: 14px; color: var(--fg); white-space: nowrap; }",
-            "nav .brand .fx { color: var(--accent); }",
-            "nav .links { display: flex; align-items: center; column-gap: 18px; row-gap: 6px; flex-wrap: wrap; overflow: visible; }",
-            "nav .links a { font-family: var(--mono); font-size: 13px; color: var(--dim); white-space: nowrap; }",
-            "nav .links a:hover { color: var(--fg); text-decoration: none; }",
-            "/* Highlighted nav link (a call-to-action / back-to-org link). */",
-            "nav .links a.home { color: var(--accent); font-weight: 600; }",
-            "nav .links a.home:hover { color: var(--accent2); }",
-            "@media (max-width: 620px) {",
-            "  nav .brand { display: none; }",
-            "  nav .wrap { justify-content: center; }",
-            "}",
-            "/* Content directly under the nav (non-hero pages): give it top breathing room. */",
-            "nav + .wrap { padding-top: 48px; }",
-            "",
-            "/* ---------- hero ---------- */",
-            "header { padding: 96px 0 48px; border-bottom: 1px solid var(--line); }",
-            ".prompt { font-family: var(--mono); font-size: 15px; color: var(--dim); margin-bottom: 20px; }",
-            ".prompt .hash { color: var(--accent2); }",
-            ".prompt .dollar { color: var(--dim); }",
-            ".prompt .blink { animation: blink 1.1s step-end infinite; }",
-            "@keyframes blink { 0%,100% {opacity:1;} 50% {opacity:0;} }",
-            "h1 { font-size: clamp(30px, 5.5vw, 46px); font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 16px; }",
-            "h1 .fx { color: var(--accent); }",
-            ".tagline {",
-            "  font-family: var(--mono);",
-            "  font-size: clamp(14px, 2.6vw, 17px);",
-            "  color: var(--dim);",
-            "  max-width: 620px;",
-            "}",
-            ".tagline b { color: var(--fg); font-weight: 600; }",
-            "",
-            "/* ---------- sections ---------- */",
-            "section { padding: 56px 0; border-bottom: 1px solid var(--line); }",
-            "h2 { font-size: 22px; font-weight: 650; margin-bottom: 6px; letter-spacing: -0.01em; }",
-            ".hint { font-family: var(--mono); font-size: 13px; color: var(--accent2); margin-bottom: 22px; }",
-            "p { color: #c3ccd6; margin-bottom: 14px; }",
-            "p code, li code { font-family: var(--mono); font-size: 0.9em; background: var(--bg2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--accent); }",
-            "a { color: var(--accent2); text-decoration: none; }",
-            "a:hover { text-decoration: underline; }",
-            "",
-            "/* ---------- cards / feature grid ---------- */",
-            ".grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 8px; }",
-            ".card { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 16px; }",
-            ".card .n { font-family: var(--mono); font-size: 12px; color: var(--accent); display: block; margin-bottom: 8px; }",
-            ".card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }",
-            ".card p { font-size: 13.5px; color: var(--dim); margin: 0; }",
-            "",
-            "/* ---------- stack table ---------- */",
-            ".stack { width: 100%; border-collapse: collapse; margin-top: 8px; }",
-            ".stack th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }",
-            ".stack td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }",
-            ".stack tr:last-child td { border-bottom: none; }",
-            ".stack td.name { font-family: var(--mono); font-size: 14px; white-space: nowrap; }",
-            ".stack td.name a { color: var(--accent); }",
-            ".stack td.desc { font-size: 14px; color: #c3ccd6; }",
-            ".stack td.desc em { font-style: normal; color: var(--dim); }",
-            "",
-            "/* ---------- timeline headline ---------- */",
-            ".timeline { font-family: var(--mono); font-size: 14px; background: var(--bg2); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 18px 20px; margin: 16px 0 20px; overflow-x: auto; white-space: pre; }",
-            ".timeline .c { color: var(--accent); }",
-            ".timeline .dim { color: var(--dim); }",
-            ".timeline .k { color: var(--accent2); }",
-            "",
-            "/* ---------- dropdown \"components\" submenu ---------- */",
-            ".dropdown { position: relative; display: inline-block; }",
-            ".dropdown .toggle { font-family: var(--mono); font-size: 13px; color: var(--dim); white-space: nowrap; cursor: pointer; border: none; background: none; padding: 0; }",
-            ".dropdown .toggle:hover { color: var(--fg); }",
-            ".dropdown .menu {",
-            "  display: none; position: absolute; top: 100%; right: 0; z-index: 60;",
-            "  min-width: 200px; margin-top: 10px; padding: 6px 0;",
-            "  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;",
-            "  box-shadow: 0 8px 24px rgba(0,0,0,0.4);",
-            "}",
-            ".dropdown .menu::before { content: \"\"; position: absolute; top: -10px; left: 0; right: 0; height: 10px; }",
-            ".dropdown .menu a { display: block; font-family: var(--mono); font-size: 13px; color: var(--dim); padding: 7px 16px; white-space: nowrap; }",
-            ".dropdown .menu a:hover { color: var(--accent); background: rgba(106,214,161,0.06); text-decoration: none; }",
-            ".dropdown .menu a .fx { color: var(--accent); }",
-            ".dropdown:hover .menu { display: block; }",
-            ".dropdown .menu .ddhake { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .dfxstore { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .ddafsa { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .ddhallc { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .dcompendium { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .dvisage { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .dshen { color: var(--accent); font-weight: 600; }",
-            ".dropdown .menu .dfxinit { color: var(--accent); font-weight: 600; }",
-            "",
-            "/* ---------- code block ---------- */",
-            "pre.code { font-family: var(--mono); font-size: 13.5px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; overflow-x: auto; margin: 16px 0; }",
-            "pre.code .c { color: var(--dim); }",
-            "pre.code .g { color: var(--accent); }",
-            "pre.code .k { color: var(--accent2); }",
-            "",
-            "/* ---------- footer ---------- */",
-            "footer { padding: 40px 0 64px; text-align: center; color: var(--dim); font-family: var(--mono); font-size: 13px; }",
-            "footer a { color: var(--dim); }",
-            "footer .sep { color: var(--line); }",
-            "",
-            "/* ---------- checklists ---------- */",
-            "ul { list-style: none; }",
-            "ul.checks li { padding-left: 26px; position: relative; margin-bottom: 10px; color: #c3ccd6; }",
-            "ul.checks li::before { content: \"✓\"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }",
-            "",
-            "/* ---------- feature / API tables ---------- */",
-            "table.features {",
-            "  width: 100%;",
-            "  border-collapse: collapse;",
-            "  margin: 1em 0;",
-            "  font-size: 0.95em;",
-            "}",
-            "",
-            "table.features th, table.features td {",
-            "  border: 1px solid var(--line);",
-            "  padding: 10px 12px;",
-            "  text-align: left;",
-            "  vertical-align: top;",
-            "}",
-            "",
-            "table.features th {",
-            "  background: var(--bg2);",
-            "  font-weight: 600;",
-            "  font-family: var(--mono);",
-            "  font-size: 12px;",
-            "  text-transform: uppercase;",
-            "  letter-spacing: 0.06em;",
-            "  color: var(--dim);",
-            "}",
-            "",
-            "table.features tr:nth-child(even) td { background: var(--bg2); }",
-            "table.features td.name { font-family: var(--mono); white-space: nowrap; }",
-            "table.features td.name a { color: var(--accent); }",
-            "",
-            "table.api {",
-            "  width: 100%;",
-            "  border-collapse: collapse;",
-            "  margin: 0.8em 0;",
-            "  font-size: 0.92em;",
-            "}",
-            "",
-            "table.api th, table.api td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }",
-            "table.api th { background: var(--bg2); font-weight: 600; }",
-            "table.api td:first-child { white-space: nowrap; font-family: var(--mono); }",
-            "",
-            "/* ---------- headline feature cards ---------- */",
-            ".headline {",
-            "  display: grid;",
-            "  grid-template-columns: 1fr 1fr;",
-            "  gap: 16px;",
-            "  margin: 1em 0;",
-            "}",
-            "",
-            ".headline-card {",
-            "  background: var(--bg2);",
-            "  border: 1px solid var(--line);",
-            "  border-left: 4px solid var(--accent2);",
-            "  border-radius: 8px;",
-            "  padding: 16px 18px;",
-            "}",
-            "",
-            ".headline-card h3 { margin-top: 0; font-size: 1.02em; }",
-            ".headline-card p { font-size: 0.95em; }",
-            ".headline-card p:last-child { margin-bottom: 0; }",
-            ".headline-card .n { font-family: var(--mono); font-size: 12px; color: var(--accent); display: block; margin-bottom: 6px; }",
-            "",
-            "/* ---------- notes / callouts ---------- */",
-            ".note {",
-            "  background: #1a2e24;",
-            "  border-left: 4px solid var(--accent);",
-            "  padding: 10px 14px;",
-            "  border-radius: 6px;",
-            "  margin: 1em 0;",
-            "  color: #d8dee6;",
-            "}",
-            "",
-            ".warn {",
-            "  background: #2e1a1e;",
-            "  border-left: 4px solid #ff7b72;",
-            "  padding: 10px 14px;",
-            "  border-radius: 6px;",
-            "  margin: 1em 0;",
-            "  color: #ffd7d5;",
-            "}",
-            "",
-            "/* ---------- CTA banner ---------- */",
-            ".cta-banner {",
-            "  display: flex;",
-            "  align-items: center;",
-            "  justify-content: space-between;",
-            "  gap: 16px;",
-            "  flex-wrap: wrap;",
-            "  background: var(--bg2);",
-            "  color: var(--fg);",
-            "  border: 1px solid var(--line);",
-            "  border-left: 4px solid var(--accent);",
-            "  border-radius: 8px;",
-            "  padding: 18px 20px;",
-            "  margin: 1.2em 0;",
-            "  font-size: 1.02em;",
-            "}",
-            ".cta-banner strong { color: var(--accent); }",
-            ".cta-btn {",
-            "  display: inline-block;",
-            "  background: var(--accent);",
-            "  color: var(--bg);",
-            "  font-weight: 600;",
-            "  padding: 10px 20px;",
-            "  border-radius: 6px;",
-            "  text-decoration: none;",
-            "  white-space: nowrap;",
-            "}",
-            ".cta-btn:hover { background: var(--accent2); color: var(--bg); text-decoration: none; }",
-            "",
-            "/* ---------- responsive ---------- */",
-            "@media (max-width: 620px) {",
-            "  .headline { grid-template-columns: 1fr; }",
-            "}",
-            ""
+bg : Css.Color
+bg =
+    Css.hex "0b0e11"
+
+
+{-| Raised background colour token (cards, code blocks, table headers).
+-}
+bg2 : Css.Color
+bg2 =
+    Css.hex "10141a"
+
+
+{-| Foreground text colour token.
+-}
+fg : Css.Color
+fg =
+    Css.hex "d8dee6"
+
+
+{-| Dimmed / secondary text colour token.
+-}
+dim : Css.Color
+dim =
+    Css.hex "7d8794"
+
+
+{-| Accent colour token (green).
+-}
+accent : Css.Color
+accent =
+    Css.hex "6ad6a1"
+
+
+{-| Secondary accent colour token (blue).
+-}
+accent2 : Css.Color
+accent2 =
+    Css.hex "8ab4f8"
+
+
+{-| Hairline border colour token.
+-}
+line : Css.Color
+line =
+    Css.hex "1e2730"
+
+
+{-| Monospace font stack.
+-}
+fontMono : List String
+fontMono =
+    [ "SFMono-Regular", "Cascadia Code", "JetBrains Mono", "Fira Code", "Menlo", "Consolas", "monospace" ]
+
+
+{-| Sans-serif font stack.
+-}
+fontSans : List String
+fontSans =
+    [ "-apple-system", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif" ]
+
+
+{-| The shared content wrapper: max-width, centered, horizontal padding.
+-}
+wrap : Css.Style
+wrap =
+    Css.batch
+        [ Css.maxWidth (Css.px 780)
+        , Css.margin2 Css.zero Css.auto
+        , Css.padding2 Css.zero (Css.px 24)
         ]
 
 
-{-| A `<style>` node carrying the full canonical stylesheet.
+{-| The element resets + cross-cutting rules every page needs.
 
 Drop this once into a page's view (e.g. first child of the root element) so
 the brand styling ships with the page and is carried into static HTML by the
-SSG pre-render.
+SSG pre-render. Components style their own elements inline.
 
 -}
 stylesheet : Html msg
 stylesheet =
-    node "style" [] [ text css ]
+    global
+        [ everything [ Css.boxSizing Css.borderBox, Css.margin Css.zero, Css.padding Css.zero ]
+        , html [ Css.property "scroll-behavior" "smooth" ]
+        , body
+            [ Css.backgroundColor bg
+            , Css.color fg
+            , Css.fontFamilies fontSans
+            , Css.lineHeight (Css.num 1.6)
+            , Css.property "-webkit-font-smoothing" "antialiased"
+            ]
+        , a
+            [ Css.color accent2
+            , Css.textDecoration Css.none
+            , Css.hover [ Css.textDecoration Css.underline ]
+            ]
+        , h1
+            [ Css.property "font-size" "clamp(30px, 5.5vw, 46px)"
+            , Css.fontWeight (Css.int 750)
+            , Css.letterSpacing (Css.em -0.02)
+            , Css.lineHeight (Css.num 1.15)
+            , Css.marginBottom (Css.px 16)
+            ]
+        , h2
+            [ Css.fontSize (Css.px 22)
+            , Css.fontWeight (Css.int 650)
+            , Css.marginBottom (Css.px 6)
+            , Css.letterSpacing (Css.em -0.01)
+            ]
+        , p
+            [ Css.color (Css.hex "c3ccd6")
+            , Css.marginBottom (Css.px 14)
+            ]
+        , selector "p code, li code"
+            [ Css.fontFamilies fontMono
+            , Css.fontSize (Css.em 0.9)
+            , Css.backgroundColor bg2
+            , Css.border3 (Css.px 1) Css.solid line
+            , Css.borderRadius (Css.px 5)
+            , Css.padding2 (Css.px 1) (Css.px 6)
+            , Css.color accent
+            ]
+        , ul [ Css.listStyle Css.none ]
+        , selector "nav + .wrap" [ Css.paddingTop (Css.px 48) ]
+        , selector ".dropdown:hover .menu" [ Css.display Css.block ]
+        , selector "ul.checks li"
+            [ Css.paddingLeft (Css.px 26)
+            , Css.position Css.relative
+            , Css.marginBottom (Css.px 10)
+            , Css.color (Css.hex "c3ccd6")
+            ]
+        , selector "ul.checks li::before"
+            [ Css.property "content" "\"\\2713\""
+            , Css.position Css.absolute
+            , Css.left Css.zero
+            , Css.color accent
+            , Css.fontFamilies fontMono
+            ]
+        , selector ".headline-card p" [ Css.fontSize (Css.em 0.95) ]
+        , selector ".headline-card p:last-child" [ Css.marginBottom Css.zero ]
+        , selector ".cta-banner strong" [ Css.color accent ]
+        , selector ".tagline b" [ Css.color fg, Css.fontWeight (Css.int 600) ]
+        , selector "table.features"
+            [ Css.width (Css.pct 100)
+            , Css.borderCollapse Css.collapse
+            , Css.margin2 (Css.em 1) Css.zero
+            , Css.fontSize (Css.em 0.95)
+            ]
+        , selector "table.features th, table.features td"
+            [ Css.border3 (Css.px 1) Css.solid line
+            , Css.padding2 (Css.px 10) (Css.px 12)
+            , Css.textAlign Css.left
+            , Css.verticalAlign Css.top
+            ]
+        , selector "table.features th"
+            [ Css.backgroundColor bg2
+            , Css.fontWeight (Css.int 600)
+            , Css.fontFamilies fontMono
+            , Css.fontSize (Css.px 12)
+            , Css.textTransform Css.uppercase
+            , Css.letterSpacing (Css.em 0.06)
+            , Css.color dim
+            ]
+        , selector "table.features tr:nth-child(even) td" [ Css.backgroundColor bg2 ]
+        , selector "table.features td.name" [ Css.fontFamilies fontMono, Css.whiteSpace Css.noWrap ]
+        , selector "table.features td.name a" [ Css.color accent ]
+        , selector "table.api"
+            [ Css.width (Css.pct 100)
+            , Css.borderCollapse Css.collapse
+            , Css.margin2 (Css.em 0.8) Css.zero
+            , Css.fontSize (Css.em 0.92)
+            ]
+        , selector "table.api th, table.api td"
+            [ Css.border3 (Css.px 1) Css.solid line
+            , Css.padding2 (Css.px 6) (Css.px 10)
+            , Css.textAlign Css.left
+            , Css.verticalAlign Css.top
+            ]
+        , selector "table.api th" [ Css.backgroundColor bg2, Css.fontWeight (Css.int 600) ]
+        , selector "table.api td:first-child" [ Css.whiteSpace Css.noWrap, Css.fontFamilies fontMono ]
+        ]
